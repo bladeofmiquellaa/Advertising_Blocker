@@ -90,3 +90,17 @@ class ApplyRetentionPolicyUseCase @Inject constructor(
         return messageRepository.deleteOlderThan(cutoff)
     }
 }
+
+/** Actions shared by every screen that lists analysed messages. */
+class RecordOperations @Inject constructor(
+    private val submitFeedback: SubmitFeedbackUseCase,
+    private val senderLists: ManageSenderListsUseCase,
+    private val messageRepository: MessageRepository,
+) {
+    suspend fun feedback(id: Long, type: FeedbackType) = submitFeedback(id, type)
+    suspend fun allowSender(raw: String) = senderLists.add(SenderListType.ALLOWED, raw)
+    suspend fun blockSender(raw: String) = senderLists.add(SenderListType.BLOCKED, raw)
+
+    /** Removes the item from application history only; the original SMS is never touched. */
+    suspend fun delete(id: Long) = messageRepository.delete(id)
+}

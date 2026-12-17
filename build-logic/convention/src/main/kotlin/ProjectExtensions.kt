@@ -32,6 +32,7 @@ internal fun Project.configureKotlinAndroid(extension: CommonExtension<*, *, *, 
         testOptions {
             unitTests.isIncludeAndroidResources = true
             unitTests.isReturnDefaultValues = true
+            unitTests.all { it.systemProperty("robolectric.pixelCopyRenderMode", "hardware") }
         }
         lint {
             abortOnError = true

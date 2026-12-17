@@ -14,5 +14,8 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
             buildFeatures.compose = true
             buildFeatures.buildConfig = true
         }
+        tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile::class.java).configureEach {
+            compilerOptions.freeCompilerArgs.add("-opt-in=androidx.compose.material3.ExperimentalMaterial3Api")
+        }
     }
 }
