@@ -89,7 +89,8 @@ interface SenderRepository {
     suspend fun listStatus(senderKey: String): SenderListStatus
     suspend fun stats(senderKey: String): SenderReputationStats?
     suspend fun recordMessage(senderKey: String, displayName: String, result: DetectionResult, contentPromotional: Boolean, at: Long, learnFromFeedback: Boolean)
-    suspend fun recordFeedback(senderKey: String, displayName: String, type: FeedbackType, at: Long, learnFromFeedback: Boolean)
+    /** Records user feedback for one message. [previous] is that message's earlier feedback, whose vote is replaced. */
+    suspend fun recordFeedback(senderKey: String, displayName: String, type: FeedbackType, previous: FeedbackType?, at: Long, learnFromFeedback: Boolean)
     fun reputations(query: String): Flow<List<SenderReputation>>
     fun autoPromotional(query: String): Flow<List<SenderReputation>>
     fun list(type: SenderListType, query: String): Flow<List<SenderListEntry>>

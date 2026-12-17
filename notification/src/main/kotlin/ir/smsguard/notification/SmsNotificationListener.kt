@@ -48,11 +48,13 @@ class SmsNotificationListener : NotificationListenerService() {
         scope.launch {
             for (item in queue) {
                 try {
-                    processor.process(item, ::dismiss)
+                    processor.process(item, ::isStillCurrent, ::dismiss)
                 } catch (e: Exception) {
                     // Never log message content.
                     Log.w(TAG, "Processing failed: ${e.javaClass.simpleName}")
                 }
+                // The service is long lived: apply retention here too. The use case runs at most once a day.
+                runRetention()
             }
         }
     }
@@ -71,13 +73,24 @@ class SmsNotificationListener : NotificationListenerService() {
         } catch (e: RuntimeException) {
             Log.w(TAG, "Could not read active notifications")
         }
-        scope.launch {
-            try {
-                retention()
-            } catch (e: Exception) {
-                Log.w(TAG, "Retention failed: ${e.javaClass.simpleName}")
-            }
+        scope.launch { runRetention() }
+    }
+
+    private suspend fun runRetention() {
+        try {
+            retention()
+        } catch (e: Exception) {
+            Log.w(TAG, "Retention failed: ${e.javaClass.simpleName}")
         }
+    }
+
+    /** True when the notification posted under the key still shows exactly the analysed messages. */
+    private fun isStillCurrent(analysed: ExtractedNotification): Boolean = try {
+        val current = getActiveNotifications(arrayOf(analysed.key))?.firstOrNull { it.key == analysed.key }
+        current != null && SmsNotificationExtractor.extractMessages(current.notification) == analysed.messages
+    } catch (e: RuntimeException) {
+        Log.w(TAG, "Could not re-read notification: ${e.javaClass.simpleName}")
+        false
     }
 
     override fun onListenerDisconnected() {

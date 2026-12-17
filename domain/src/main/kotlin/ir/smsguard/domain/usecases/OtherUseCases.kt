@@ -50,7 +50,7 @@ class SubmitFeedbackUseCase @Inject constructor(
         messageRepository.recordFeedback(recordId, type)
         val key = record.senderKey ?: return
         val settings = settingsRepository.current()
-        senderRepository.recordFeedback(key, record.sender ?: key, type, timeProvider.nowMillis(), settings.learnFromFeedback)
+        senderRepository.recordFeedback(key, record.sender ?: key, type, record.feedback, timeProvider.nowMillis(), settings.learnFromFeedback)
     }
 }
 

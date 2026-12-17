@@ -101,6 +101,7 @@
     <string name="dismiss_dismissed">اعلان مسدود شد</string>
     <string name="dismiss_failed">بستن اعلان ناموفق بود</string>
     <string name="dismiss_mixed">اعلان شامل پیامک‌های دیگری هم بود؛ برای اطمینان بسته نشد</string>
+    <string name="dismiss_changed">اعلان در حین بررسی تغییر کرد و نگه داشته شد</string>
 
     <!-- Rule groups -->
     <string name="group_opt_out">دستور لغو عضویت</string>

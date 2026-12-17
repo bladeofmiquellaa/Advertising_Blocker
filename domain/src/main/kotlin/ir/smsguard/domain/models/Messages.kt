@@ -33,6 +33,9 @@ enum class DismissalStatus {
 
     /** Promotional, but the notification also contained other messages that are not promotional. */
     SKIPPED_MIXED_CONTENT,
+
+    /** Promotional, but the notification changed while it was analysed; the newer version is analysed instead. */
+    SKIPPED_NOTIFICATION_CHANGED,
 }
 
 enum class FeedbackType { NOT_PROMOTIONAL, IS_PROMOTIONAL }

@@ -120,8 +120,10 @@ class FakeSenders : SenderRepository {
             promotionalCount = s.promotionalCount + if (contentPromotional) 1 else 0,
         )
     }
-    override suspend fun recordFeedback(senderKey: String, displayName: String, type: FeedbackType, at: Long, learnFromFeedback: Boolean) {
-        val s = stats[senderKey] ?: SenderReputationStats()
+    override suspend fun recordFeedback(senderKey: String, displayName: String, type: FeedbackType, previous: FeedbackType?, at: Long, learnFromFeedback: Boolean) {
+        var s = stats[senderKey] ?: SenderReputationStats()
+        if (previous == FeedbackType.NOT_PROMOTIONAL) s = s.copy(userConfirmedNormal = maxOf(0, s.userConfirmedNormal - 1))
+        if (previous == FeedbackType.IS_PROMOTIONAL) s = s.copy(userConfirmedPromotional = maxOf(0, s.userConfirmedPromotional - 1))
         stats[senderKey] = if (type == FeedbackType.NOT_PROMOTIONAL) s.copy(userConfirmedNormal = s.userConfirmedNormal + 1) else s.copy(userConfirmedPromotional = s.userConfirmedPromotional + 1)
     }
     override fun reputations(query: String): Flow<List<SenderReputation>> = flowOf(emptyList())

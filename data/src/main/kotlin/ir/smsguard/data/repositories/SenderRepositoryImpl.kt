@@ -61,9 +61,22 @@ class SenderRepositoryImpl @Inject constructor(
         dao.upsertReputation(recompute(updated, learnFromFeedback))
     }
 
-    override suspend fun recordFeedback(senderKey: String, displayName: String, type: FeedbackType, at: Long, learnFromFeedback: Boolean) =
+    override suspend fun recordFeedback(
+        senderKey: String,
+        displayName: String,
+        type: FeedbackType,
+        previous: FeedbackType?,
+        at: Long,
+        learnFromFeedback: Boolean,
+    ) =
         db.withTransaction {
-            val current = dao.reputation(senderKey) ?: empty(senderKey, displayName, at)
+            val stored = dao.reputation(senderKey) ?: empty(senderKey, displayName, at)
+            // A changed answer for the same message replaces its earlier vote instead of adding another.
+            val current = when (previous) {
+                FeedbackType.NOT_PROMOTIONAL -> stored.copy(userConfirmedNormal = maxOf(0, stored.userConfirmedNormal - 1))
+                FeedbackType.IS_PROMOTIONAL -> stored.copy(userConfirmedPromotional = maxOf(0, stored.userConfirmedPromotional - 1))
+                null -> stored
+            }
             val updated = when (type) {
                 FeedbackType.NOT_PROMOTIONAL -> current.copy(userConfirmedNormal = current.userConfirmedNormal + 1)
                 FeedbackType.IS_PROMOTIONAL -> current.copy(userConfirmedPromotional = current.userConfirmedPromotional + 1)

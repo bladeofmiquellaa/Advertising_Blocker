@@ -24,8 +24,18 @@ class NotificationProcessor @Inject constructor(
     /**
      * Processes the notification and, when every message it shows is promotional and Active mode is on,
      * calls [dismiss]. Returns true when dismissal was performed.
+     *
+     * [isStillCurrent] must report whether the notification currently posted under the key still shows
+     * exactly the analysed messages. Analysis suspends on database work, so the conversation may have
+     * been updated meanwhile (for example with a one-time password); dismissing the key then would hide
+     * a message that was never analysed. In that case nothing is dismissed and the queued update is
+     * analysed on its own.
      */
-    suspend fun process(notification: ExtractedNotification, dismiss: (String) -> Boolean): Boolean {
+    suspend fun process(
+        notification: ExtractedNotification,
+        isStillCurrent: (ExtractedNotification) -> Boolean,
+        dismiss: (String) -> Boolean,
+    ): Boolean {
         if (notification.isGroupSummary) return false
         val settings = settingsRepository.current()
         if (notification.packageName !in settings.monitoredPackages) return false
@@ -67,6 +77,10 @@ class NotificationProcessor @Inject constructor(
         val allPromotional = fingerprints.all { classes[it] == MessageClassification.PROMOTIONAL }
         if (!allPromotional) {
             pendingIds.forEach { messageRepository.updateDismissalStatus(it, DismissalStatus.SKIPPED_MIXED_CONTENT) }
+            return false
+        }
+        if (!isStillCurrent(notification)) {
+            pendingIds.forEach { messageRepository.updateDismissalStatus(it, DismissalStatus.SKIPPED_NOTIFICATION_CHANGED) }
             return false
         }
         val ok = dismiss(notification.key)

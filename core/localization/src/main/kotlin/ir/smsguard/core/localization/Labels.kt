@@ -147,6 +147,7 @@ object Labels {
         DismissalStatus.DISMISSED -> R.string.dismiss_dismissed
         DismissalStatus.FAILED -> R.string.dismiss_failed
         DismissalStatus.SKIPPED_MIXED_CONTENT -> R.string.dismiss_mixed
+        DismissalStatus.SKIPPED_NOTIFICATION_CHANGED -> R.string.dismiss_changed
     }
 
     @StringRes
